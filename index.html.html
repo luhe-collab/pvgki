@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANA Staff Hub - 全日空员工数字化工作门户</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Google Fonts - Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 自定义尾部配置及微调 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ana: {
+                            dark: '#002B66',       // ANA 标志性深蓝
+                            primary: '#004494',    // ANA 标准蓝
+                            sky: '#009BE0',        // ANA 天空蓝
+                            light: '#F2F6FA',      // 浅灰背景色
+                            gold: '#D2AC67'        // 商务金（头等舱/VIP点缀色）
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 优雅的平滑过渡效果 */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* 自定义滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2F6FA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #004494;
+        }
+    </style>
+</head>
+<body class="bg-ana-light text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- 顶部运行广播条 (Operational Ticker) -->
+    <div class="bg-amber-500 text-white py-2 px-4 text-xs sm:text-sm font-medium flex items-center shadow-inner">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2 overflow-hidden">
+                <span class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider animate-pulse">重要通告</span>
+                <div class="truncate marquee-container">
+                    <span class="inline-block animate-marquee">[运行提示] 受今年第 5 号台风影响，东京成田 (NRT) 及羽田 (HND) 机场部分 6 月 18 日航班可能出现延误。请各机组与地面保障部门及时关注最新运行调度通报。</span>
+                </div>
+            </div>
+            <button onclick="this.parentElement.parentElement.remove()" class="text-white hover:text-slate-200 ml-4 focus:outline-none">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 全日空精美商务导航栏 -->
+    <header class="bg-[#002B66] text-white sticky top-0 z-40 shadow-md">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- 品牌标志 -->
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center">
+                    <!-- 模拟 ANA Logo 质感 -->
+                    <span class="text-2xl font-black italic tracking-tighter text-white">ANA</span>
+                    <span class="ml-2 text-[10px] tracking-widest text-ana-sky font-bold border-l border-ana-sky/40 pl-2 hidden sm:inline uppercase">Inspiration of JAPAN</span>
+                </div>
+                <div class="h-6 w-px bg-white/20 hidden md:block"></div>
+                <span class="text-sm font-medium tracking-wider text-slate-200 hidden md:inline">STAFF PORTAL <span class="text-xs text-ana-sky">员工智慧工作站</span></span>
+            </div>
+
+            <!-- 右侧快捷功能与用户信息 -->
+            <div class="flex items-center space-x-4">
+                <!-- 实时钟 -->
+                <div class="hidden lg:flex flex-col text-right pr-4 border-r border-white/10">
+                    <span id="live-date" class="text-[11px] text-slate-300">2026/06/16 (TUE)</span>
+                    <span id="live-time" class="text-sm font-mono font-semibold text-ana-sky">12:47:00 UTC</span>
+                </div>
+
+                <!-- 通知铃铛 -->
+                <div class="relative cursor-pointer hover:text-ana-sky transition-colors">
+                    <i class="fa-regular fa-bell text-lg"></i>
+                    <span class="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] rounded-full w-4 h-4 flex items-center justify-center font-bold">3</span>
+                </div>
+
+                <!-- 语言切换 -->
+                <div class="text-xs bg-white/10 px-2 py-1 rounded border border-white/20 cursor-pointer hover:bg-white/20 transition text-slate-200">
+                    <span>JP</span> / <span class="font-bold text-white">CN</span>
+                </div>
+
+                <!-- 员工档案卡 -->
+                <div class="flex items-center space-x-2 pl-2">
+                    <img src="https://placehold.co/100x100/004494/ffffff?text=Captain" alt="Staff Avatar" class="w-8 h-8 rounded-full border-2 border-ana-sky object-cover" onerror="this.src='https://placehold.co/100x100/004494/ffffff?text=ANA'">
+                    <div class="hidden sm:flex flex-col text-left">
+                        <span class="text-xs font-semibold">佐藤 健一 (Kenichi S.)</span>
+                        <span class="text-[10px] text-ana-sky tracking-wider">机长 / B777 Fleet</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 欢迎及气象看板 (Dashboard Hero Status) -->
+    <section class="bg-gradient-to-r from-[#002B66] via-[#004494] to-[#009BE0] text-white py-6 md:py-8 shadow-inner">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <!-- 左侧欢迎信息 -->
+                <div class="lg:col-span-2 space-y-2">
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight">
+                        お疲れ様です，佐藤机长。欢迎回到工作控制台。
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-200 max-w-xl">
+                        今天是您的执飞日。前置航路天气状况良好，请确保完成飞行前检查准备（Pre-flight Briefing）。我们将协助您高效、安全地飞越每一次航程。
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <span class="bg-white/15 px-3 py-1 rounded-full text-xs flex items-center space-x-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>航班保障率: 98.4%</span>
+                        </span>
+                        <span class="bg-white/15 px-3 py-1 rounded-full text-xs flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plane text-ana-sky"></i>
+                            <span>执飞机型: Boeing 777-300ER</span>
+                        </span>
+                        <span class="bg-[#D2AC67] text-[#002B66] font-semibold px-2.5 py-1 rounded-full text-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-crown"></i>
+                            <span>ANA Excellence 卓越之星</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 右侧实时气象与机场看板 -->
+                <div class="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/15 text-xs space-y-3">
+                    <div class="flex justify-between items-center border-b border-white/15 pb-2">
+                        <span class="font-bold tracking-wider"><i class="fa-solid fa-cloud-sun-rain mr-1"></i> 今日运行枢纽天气</span>
+                        <span class="text-ana-sky bg-white px-1.5 py-0.5 rounded text-[10px] font-bold">实时同步</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="border-r border-white/10 pr-1.5">
+                            <div class="font-semibold text-slate-200 text-[9px] sm:text-[10px] uppercase truncate">羽田 (HND)</div>
+                            <div class="flex items-center space-x-1 mt-1">
+                                <span class="text-sm sm:text-base font-bold">24°C</span>
+                                <i class="fa-solid fa-sun text-amber-400 text-xs"></i>
+                            </div>
+                            <div class="text-[8px] sm:text-[9px] text-slate-300 mt-0.5 truncate">WND: 12KT</div>
+                        </div>
+                        <div class="border-r border-white/10 px-1.5">
+                            <div class="font-semibold text-slate-200 text-[9px] sm:text-[10px] uppercase truncate">成田 (NRT)</div>
+                            <div class="flex items-center space-x-1 mt-1">
+                                <span class="text-sm sm:text-base font-bold">22°C</span>
+                                <i class="fa-solid fa-cloud-sun text-slate-300 text-xs"></i>
+                            </div>
+                            <div class="text-[8px] sm:text-[9px] text-slate-300 mt-0.5 truncate">WND: 15KT</div>
+                        </div>
+                        <div class="pl-1.5">
+                            <div class="font-semibold text-slate-200 text-[9px] sm:text-[10px] uppercase truncate">关西 (KIX)</div>
+                            <div class="flex items-center space-x-1 mt-1">
+                                <span class="text-sm sm:text-base font-bold">20°C</span>
+                                <i class="fa-solid fa-cloud-showers-heavy text-blue-300 text-xs"></i>
+                            </div>
+                            <div class="text-[8px] sm:text-[9px] text-slate-300 mt-0.5 truncate">WND: 18KT</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主操作区: 按钮式过滤栏 + 图文卡片格 -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- 左侧内容区: 过滤按钮组 + 工作类别卡片 -->
+            <div class="w-full lg:w-3/4 space-y-6">
+                
+                <!-- 快捷功能过滤组件 (分类按钮) -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base font-bold text-ana-dark flex items-center">
+                                <span class="w-1.5 h-4 bg-ana-sky rounded mr-2 inline-block"></span>
+                                工作业务分类 (Business Categories)
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">请选择您的所属部门，或快速筛选特定工作平台模块</p>
+                        </div>
+                        <!-- 搜索框 -->
+                        <div class="relative">
+                            <input id="search-input" type="text" placeholder="输入关键字搜索业务..." class="w-full md:w-64 pl-8 pr-4 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-1 focus:ring-ana-primary focus:border-ana-primary focus:outline-none transition">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- 过滤按钮网格 -->
+                    <div class="flex flex-wrap gap-2 mt-4" id="category-filters">
+                        <button onclick="filterCategory('all')" class="category-btn active px-4 py-2 text-xs font-semibold rounded-lg bg-ana-primary text-white border border-ana-primary transition-all-300 hover:bg-ana-primary hover:text-white flex items-center space-x-1.5">
+                            <i class="fa-solid fa-grid-2"></i>
+                            <span>全部业务</span>
+                        </button>
+                        <button onclick="filterCategory('flight-ops')" class="category-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 transition-all-300 hover:bg-slate-50 hover:text-ana-primary flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plane-departure text-blue-500"></i>
+                            <span>飞行运行 (Flight Ops)</span>
+                        </button>
+                        <button onclick="filterCategory('ground-services')" class="category-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 transition-all-300 hover:bg-slate-50 hover:text-ana-primary flex items-center space-x-1.5">
+                            <i class="fa-solid fa-id-badge text-indigo-500"></i>
+                            <span>客舱地勤 (Ground)</span>
+                        </button>
+                        <button onclick="filterCategory('engineering')" class="category-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 transition-all-300 hover:bg-slate-50 hover:text-ana-primary flex items-center space-x-1.5">
+                            <i class="fa-solid fa-screwdriver-wrench text-amber-600"></i>
+                            <span>工程维修 (Engineering)</span>
+                        </button>
+                        <button onclick="filterCategory('cargo')" class="category-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 transition-all-300 hover:bg-slate-50 hover:text-ana-primary flex items-center space-x-1.5">
+                            <i class="fa-solid fa-cubes text-emerald-600"></i>
+                            <span>货运物流 (Cargo)</span>
+                        </button>
+                        <button onclick="filterCategory('admin')" class="category-btn px-4 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 transition-all-300 hover:bg-slate-50 hover:text-ana-primary flex items-center space-x-1.5">
+                            <i class="fa-solid fa-house-laptop text-slate-600"></i>
+                            <span>行政学习 (Admin/Training)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 工作模块图文卡片列表 (Dynamic Container) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="work-cards-grid">
+                    
+                    <!-- 卡片 1: 飞行排班与执勤表 (Flight Ops) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="flight-ops" data-keywords="排班表 航班 执勤 飞行计划 flight schedule roster">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/002B66/ffffff?text=Crew+Scheduling" alt="Crew Roster" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Flight Ops</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-calendar-days text-ana-primary"></i>
+                                    <span>飞行排班与执勤 Roster</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    查询个人执勤周期、机组乘务单、航路计划等核心运行排班数据。支持一键导出至日历。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded">
+                                <i class="fa-regular fa-clock mr-1"></i>今日已更新
+                            </span>
+                            <button onclick="openModal('roster-modal')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                进入系统 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 2: 气象决策与飞行简报 (Flight Ops) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="flight-ops" data-keywords="气象 简报 航图 天气 weather plan briefing">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/004494/ffffff?text=Flight+Briefing" alt="Weather Briefing" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Flight Ops</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-cloud-bolt text-amber-500"></i>
+                                    <span>气象与飞行简报 Briefing</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    集成高分辨率气象雷达、机场METAR/TAF预报，以及航线颠簸、积冰指数综合评判。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-amber-600 font-medium bg-amber-50 px-2 py-0.5 rounded">
+                                <i class="fa-solid fa-circle-exclamation mr-1"></i>颠簸预警
+                            </span>
+                            <button onclick="alertNotification('正在为您打开最新飞行签派气象决策系统...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                打开航图 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 3: 客舱服务状态监控 (Ground Services) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="ground-services" data-keywords="客舱 地勤 配餐 乘务 旅客 cabin ground lounge passenger">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/009BE0/ffffff?text=Passenger+Service" alt="Cabin Service" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Ground</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-users text-indigo-500"></i>
+                                    <span>配餐与客舱服务管理</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    统筹机上特餐、客舱备件及头等舱酒水库存。地勤与乘务交接、登机旅客特需保障配置。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded">
+                                正常保障中
+                            </span>
+                            <button onclick="alertNotification('正在载入客舱供应链物资配送系统...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                派工单 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 4: 值机及登机闸口控制 (Ground Services) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="ground-services" data-keywords="值机 登机口 闸口 地勤 贵宾室 checkin gate boarding">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/002B66/ffffff?text=Boarding+Control" alt="Boarding Gate" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Ground</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-desktop text-indigo-500"></i>
+                                    <span>登机门现场工作台</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    监控登机倒计时、减客操作、联程中转协助。集成国际旅客证件扫描与登机校验模块。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-indigo-600 font-medium bg-indigo-50 px-2 py-0.5 rounded">
+                                <i class="fa-solid fa-face-smile mr-1"></i>Omotenashi Service
+                            </span>
+                            <button onclick="alertNotification('加载登机闸口综合控制板中...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                闸口控制 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 5: 机坪安全与飞机机务 (Engineering) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="engineering" data-keywords="机修 维修 机务 发动机 备件 排故 engineering maint maintenance aircraft">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/334155/ffffff?text=Maintenance+Log" alt="Aircraft Engineering" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Engineering</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-screwdriver-wrench text-amber-600"></i>
+                                    <span>定检排故及航材领用</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    下发工单指令、排故记录、飞机放行状态管理。提供航材零部件电子条码领用与追溯。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-red-600 font-medium bg-red-50 px-2 py-0.5 rounded">
+                                <i class="fa-solid fa-triangle-exclamation mr-1"></i>严格技术规程
+                            </span>
+                            <button onclick="alertNotification('打开 MRO 航材管理及排故主控制系统...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                维修记录 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 6: 安全管理系统 SMS 报告 (Engineering) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="engineering" data-keywords="安全 报告 提交 sms 隐患 事故报告 safety incident report">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/991b1b/ffffff?text=Safety+First" alt="Safety SMS" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Engineering</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-shield-halved text-red-600"></i>
+                                    <span>SMS 安全主动报告</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    鼓励员工非惩罚性主动报告运行潜在隐患与安全隐患，全方位加固全日空飞行安全护城河。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded">
+                                <i class="fa-solid fa-circle-check mr-1"></i>100% 匿名保障
+                            </span>
+                            <button onclick="openModal('sms-modal')" class="text-xs bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded font-semibold transition">
+                                填报异常 <i class="fa-solid fa-pen-nib ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 7: 业载与平衡控制 (Cargo) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="cargo" data-keywords="配载 平衡 货运 载重 weight balance load sheet cargo">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/065f46/ffffff?text=Cargo+Load" alt="Cargo Logistics" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Cargo</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-weight-hanging text-emerald-600"></i>
+                                    <span>业载计算与载重平衡 Loadsheet</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    货舱集装箱(ULD)精密配载，提供电子载重表平衡、起飞限制、危险品装载指导。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded">
+                                安全裕度核验
+                            </span>
+                            <button onclick="alertNotification('进入业载平衡中心控制系统...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                计算载重 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 8: ANA 网上培训学院 (Admin) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="admin" data-keywords="培训 学习 考试 资质 模拟机 e-learning training exam">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/0f172a/ffffff?text=e-Learning" alt="Training Academy" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-slate-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Admin</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-graduation-cap text-slate-600"></i>
+                                    <span>培训考试与资质管理</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    进行在线业务考试、新机型安全规范复训，查看机组成员资格到期警报和模拟机排课。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-amber-600 font-medium bg-amber-50 px-2 py-0.5 rounded">
+                                <i class="fa-solid fa-circle-exclamation mr-1"></i>有两门课程待修
+                            </span>
+                            <button onclick="alertNotification('打开全日空网上培训学院(ANA e-Academy)...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                开始学习 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 9: 智慧人事服务与行政支持 (Admin) -->
+                    <div class="work-card bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md hover:border-ana-sky/40 transition-all-300 flex flex-col justify-between overflow-hidden" data-category="admin" data-keywords="行政 人事 薪资 考勤 福利 hr payroll holiday">
+                        <div>
+                            <div class="relative h-36 bg-slate-100 overflow-hidden">
+                                <img src="https://placehold.co/600x400/1e293b/ffffff?text=HR+Portal" alt="HR Admin" class="w-full h-full object-cover">
+                                <span class="absolute top-2 right-2 bg-slate-600 text-white text-[10px] px-2 py-0.5 rounded font-bold uppercase">Admin</span>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-user-gear text-slate-600"></i>
+                                    <span>人事福利及年假申请</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                                    查询本期薪水发放单、申请员工免费乘机机票券（Id90）、自主申报假和假期审批。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-slate-500 font-medium bg-slate-100 px-2 py-0.5 rounded">
+                                正常运行中
+                            </span>
+                            <button onclick="alertNotification('跳转至全日空人事行政自助服务系统...')" class="text-xs bg-ana-primary hover:bg-ana-sky text-white px-3 py-1.5 rounded font-semibold transition">
+                                人事系统 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 搜寻结果为空时的提示 -->
+                <div id="no-results-placeholder" class="hidden text-center py-12 bg-white rounded-xl border border-dashed border-slate-300">
+                    <i class="fa-regular fa-folder-open text-slate-300 text-4xl mb-3 block"></i>
+                    <p class="text-slate-500 text-sm">未找到与关键词相符的工作卡片</p>
+                    <button onclick="resetSearch()" class="mt-2 text-xs text-ana-primary font-bold hover:underline">清空筛选与搜索</button>
+                </div>
+
+            </div>
+
+            <!-- 右侧侧边栏: 最新公告、航班监控以及操作员工具 -->
+            <div class="w-full lg:w-1/4 space-y-6">
+                
+                <!-- 今日执飞主航班 (Next Flight Status) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                        <span class="font-bold text-sm text-ana-dark flex items-center">
+                            <i class="fa-solid fa-plane-departure text-ana-sky mr-2"></i>
+                            下一执行航班
+                        </span>
+                        <span class="text-[10px] text-white bg-emerald-600 px-1.5 py-0.5 rounded font-bold">准点预警</span>
+                    </div>
+
+                    <!-- 航线图样 -->
+                    <div class="bg-gradient-to-br from-slate-50 to-slate-100 p-3 rounded-lg border border-slate-200/60">
+                        <div class="flex items-center justify-between text-xs text-slate-400 font-bold">
+                            <span>ANA NH967</span>
+                            <span>B777-300ER</span>
+                        </div>
+                        <div class="flex items-center justify-between my-3">
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-slate-800">HND</div>
+                                <div class="text-[10px] text-slate-500">东京羽田</div>
+                                <div class="text-[11px] font-mono font-bold mt-1 text-ana-primary">22:30 JST</div>
+                            </div>
+                            <div class="flex-grow flex flex-col items-center justify-center px-4 relative">
+                                <span class="text-[9px] text-slate-400 mb-1">3h 40m</span>
+                                <div class="w-full h-px bg-slate-300 relative">
+                                    <i class="fa-solid fa-plane text-ana-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xs"></i>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-slate-800">PVG</div>
+                                <div class="text-[10px] text-slate-500">上海浦东</div>
+                                <div class="text-[11px] font-mono font-bold mt-1 text-ana-primary">01:10 CST</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-600 pt-2 border-t border-slate-200/50">
+                            <div>登机口: <strong class="text-slate-800">114A</strong></div>
+                            <div>配餐保障: <strong class="text-slate-800">完成</strong></div>
+                            <div>航线放行: <strong class="text-emerald-600">已签放</strong></div>
+                            <div>天气备份: <strong class="text-slate-800">PVG VOR</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 内部安全通告栏 (Safety Board) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                    <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-3 mb-3 flex items-center">
+                        <i class="fa-solid fa-bullhorn text-amber-500 mr-2"></i>
+                        运行安全快讯
+                    </h3>
+                    <ul class="space-y-3">
+                        <li class="group cursor-pointer">
+                            <span class="text-[9px] font-semibold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">重要机务</span>
+                            <h4 class="text-xs font-semibold text-slate-700 mt-1 group-hover:text-ana-primary transition">波音机型方向舵配平复位指令细则</h4>
+                            <p class="text-[10px] text-slate-400 mt-0.5">发布日期：2026-06-15</p>
+                        </li>
+                        <hr class="border-slate-100">
+                        <li class="group cursor-pointer">
+                            <span class="text-[9px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">地勤服务</span>
+                            <h4 class="text-xs font-semibold text-slate-700 mt-1 group-hover:text-ana-primary transition">浦东机场（PVG）登机廊桥对接新流程培训</h4>
+                            <p class="text-[10px] text-slate-400 mt-0.5">发布日期：2026-06-12</p>
+                        </li>
+                        <hr class="border-slate-100">
+                        <li class="group cursor-pointer">
+                            <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">综合行政</span>
+                            <h4 class="text-xs font-semibold text-slate-700 mt-1 group-hover:text-ana-primary transition">全日空 2026 年度安全周专项活动安排</h4>
+                            <p class="text-[10px] text-slate-400 mt-0.5">发布日期：2026-06-10</p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 快速服务电话与紧急联系 (Quick Contacts) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+                    <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-3 mb-3 flex items-center">
+                        <i class="fa-solid fa-headset text-indigo-500 mr-2"></i>
+                        运行与行政热线
+                    </h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-500">签派中心 (HND AOC):</span>
+                            <span class="font-semibold text-ana-primary hover:underline cursor-pointer font-mono">+81-3-5757-5501</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-500">安全监督部 (SMS Office):</span>
+                            <span class="font-semibold text-ana-primary hover:underline cursor-pointer font-mono">+81-3-5757-5612</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1">
+                            <span class="text-slate-500">机务应急排故 AOG Hotline:</span>
+                            <span class="font-semibold text-red-600 hover:underline cursor-pointer font-mono">+81-3-5757-9999</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 全日空公司版权与合规信息尾部 -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-8 mt-auto border-t border-slate-800">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center">
+                        <span class="text-white font-black italic tracking-tighter text-lg mr-2">ANA</span>
+                        <span class="text-[10px] tracking-widest text-slate-500 font-bold uppercase">Inspiration of JAPAN</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">本系统为全日空（All Nippon Airways Co., Ltd.）内部员工专属工作门户。仅供获授权人员访问与使用。</p>
+                </div>
+                <!-- 员工合规指引 -->
+                <div class="flex flex-wrap gap-4 text-slate-500 text-[11px]">
+                    <a href="#" class="hover:text-white transition">信息安全规程</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-white transition">SMS 报告免责条例</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-white transition">全日空行为准则</a>
+                </div>
+            </div>
+            <hr class="border-slate-800 my-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-600">
+                <span>© 2026 All Nippon Airways Co., Ltd. All rights reserved.</span>
+                <span>System version 4.12.3-PROD</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 模态框 1: 我的执勤排班 Roster Modal -->
+    <div id="roster-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- 头部 -->
+            <div class="bg-ana-dark text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-calendar-check text-ana-sky text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-base">我的飞行执勤表 (Weekly Roster)</h3>
+                        <p class="text-[10px] text-slate-300">当前周期: 2026/06/15 - 2026/06/21 (第 25 周)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('roster-modal')" class="text-white/80 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- 内容 -->
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-7 gap-2 text-center text-xs">
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">15 (一)</div>
+                        <div class="font-bold text-slate-800 mt-1">HND 备勤</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mt-1"></span>
+                    </div>
+                    <div class="bg-ana-primary/10 border border-ana-primary/30 p-2 rounded">
+                        <div class="text-[10px] text-ana-primary font-semibold">16 (二)</div>
+                        <div class="font-bold text-ana-primary mt-1">NH967</div>
+                        <div class="text-[9px] text-slate-500">HND-PVG</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mt-1"></span>
+                    </div>
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">17 (三)</div>
+                        <div class="font-bold text-slate-800 mt-1">PVG 停留</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mt-1"></span>
+                    </div>
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">18 (四)</div>
+                        <div class="font-bold text-slate-800 mt-1">NH968</div>
+                        <div class="text-[9px] text-slate-500">PVG-HND</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mt-1"></span>
+                    </div>
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">19 (五)</div>
+                        <div class="font-bold text-emerald-600 mt-1">休息日</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1"></span>
+                    </div>
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">20 (六)</div>
+                        <div class="font-bold text-emerald-600 mt-1">休息日</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1"></span>
+                    </div>
+                    <div class="bg-slate-100 p-2 rounded">
+                        <div class="text-[10px] text-slate-400 font-semibold">21 (日)</div>
+                        <div class="font-bold text-slate-800 mt-1">模拟机</div>
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-purple-500 mt-1"></span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-lg p-3 text-xs space-y-2 border border-slate-200">
+                    <div class="font-bold text-slate-700 flex items-center">
+                        <i class="fa-solid fa-plane-departure text-ana-sky mr-1.5"></i>
+                        今日航程详情 (NH967):
+                    </div>
+                    <p class="text-slate-600">
+                        东京羽田 (HND) T3 航站楼 → 上海浦东 (PVG) T2 航站楼。<br>
+                        联合机组：副驾驶-野田(Noda), 乘务长-木村(Kimura)。<br>
+                        协同时间 (Briefing Time): 21:00 JST，地点: AOC 302 研讨室。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 脚部 -->
+            <div class="bg-slate-50 px-6 py-4 flex justify-end space-x-2 border-t border-slate-100">
+                <button onclick="alertNotification('正在同步至 Google Calendar/Outlook...')" class="bg-ana-sky hover:bg-sky-600 text-white text-xs font-semibold px-4 py-2 rounded transition">
+                    <i class="fa-solid fa-sync mr-1"></i>同步到个人日历
+                </button>
+                <button onclick="closeModal('roster-modal')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded transition">
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 2: SMS 安全异常报告提交 Modal -->
+    <div id="sms-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- 头部 -->
+            <div class="bg-red-600 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-shield-halved text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-base">SMS 安全与运行质量匿名填报</h3>
+                        <p class="text-[10px] text-red-100">本系统受非惩罚性安全报告制度(Non-punitive Policy)保护</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('sms-modal')" class="text-white/80 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- 内容 -->
+            <form id="sms-form" class="p-6 space-y-4 text-xs" onsubmit="handleSmsSubmit(event)">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">事发业务板块 <span class="text-red-500">*</span></label>
+                        <select required class="w-full border border-slate-300 rounded p-2 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                            <option value="">请选择板块...</option>
+                            <option value="flight">飞行运行 (Flight Ops)</option>
+                            <option value="ground">客舱与地勤服务 (Cabin/Ground)</option>
+                            <option value="maint">工程维修故障 (Maintenance)</option>
+                            <option value="cargo">货运装卸配载 (Cargo)</option>
+                            <option value="other">其他</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">涉事/潜在受灾机型</label>
+                        <select class="w-full border border-slate-300 rounded p-2 focus:ring-1 focus:ring-red-500 focus:outline-none">
+                            <option value="B777">Boeing 777 Series</option>
+                            <option value="B787">Boeing 787 Dreamliner</option>
+                            <option value="A320">Airbus A320/A321</option>
+                            <option value="A380">Airbus A380 (FLYING HONU)</option>
+                            <option value="unspecified">通用/不区分</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">事件/隐患性质评定 <span class="text-red-500">*</span></label>
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="radio" name="severity" value="low" checked class="text-red-600 focus:ring-red-500">
+                            <span>低风险 (偏离/潜在危害)</span>
+                        </label>
+                        <label class="flex items-center space-x-1.5 cursor-pointer">
+                            <input type="radio" name="severity" value="medium" class="text-red-600 focus:ring-red-500">
+                            <span>中风险 (轻微擦伤/接近品质)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">事件经过及不安全状态详细描述 <span class="text-red-500">*</span></label>
+                    <textarea required rows="4" placeholder="请具体写明时间、地点、涉事部件、不安全操作或异常状态表现..." class="w-full border border-slate-300 rounded p-2 focus:ring-1 focus:ring-red-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center">
+                    <input type="checkbox" id="anonymous" checked class="text-red-600 focus:ring-red-500 mr-2 rounded">
+                    <label for="anonymous" class="text-slate-500 font-semibold cursor-pointer">匿名提交（不记录当前账号基本信息）</label>
+                </div>
+
+                <!-- 底部提交按钮 -->
+                <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('sms-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded transition">
+                        取消
+                    </button>
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-5 py-2 rounded transition">
+                        安全上报 (Submit)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 弹窗式交互反馈通知 (Toast Component) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <!-- 交互逻辑控制脚本 -->
+    <script>
+        // ---------------- 实时钟逻辑 ----------------
+        function updateLiveClock() {
+            const dateEl = document.getElementById('live-date');
+            const timeEl = document.getElementById('live-time');
+            if (!dateEl || !timeEl) return;
+
+            const now = new Date();
+            // 转换为日本/北京时间，这里默认输出系统时间，并标准输出 UTC 偏移
+            const utcString = now.toUTCString();
+            
+            // 年月日星期格式化
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            const dayOfWeek = days[now.getDay()];
+
+            // 时分秒
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            dateEl.textContent = `${year}/${month}/${date} (${dayOfWeek})`;
+            timeEl.textContent = `${hours}:${minutes}:${seconds} LST (UTC+8)`;
+        }
+        
+        // ---------------- 模态框打开与关闭 ----------------
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 锁死底层滚动
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = ''; // 释放底层滚动
+            }
+        }
+
+        // ---------------- 自定义吐司提示 (No Alert Rule) ----------------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // 背景底色控制
+            let bgColor = 'bg-slate-800';
+            let icon = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+            if (type === 'success') {
+                bgColor = 'bg-emerald-800';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-300"></i>';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-800';
+                icon = '<i class="fa-solid fa-circle-exclamation text-red-300"></i>';
+            }
+
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-lg shadow-lg flex items-center space-x-2 text-xs transition duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                ${icon}
+                <span class="font-medium">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            
+            // 强转回流触发动画
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // 3秒后移除
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // 快捷业务跳转通知
+        function alertNotification(text) {
+            showToast(text, 'success');
+        }
+
+        // ---------------- 安全填报表单处理 ----------------
+        function handleSmsSubmit(e) {
+            e.preventDefault();
+            // 关闭模态
+            closeModal('sms-modal');
+            // 触发提示
+            showToast('安全隐患填报成功！全日空安全监察委员会已收到报告。感谢您为飞行安全做出的贡献！', 'success');
+            // 重置表单
+            document.getElementById('sms-form').reset();
+        }
+
+        // ---------------- 分类按钮过滤与模糊检索 ----------------
+        let currentFilter = 'all';
+
+        function filterCategory(category) {
+            currentFilter = category;
+            
+            // 切换过滤按钮激活状态
+            const filterBtns = document.querySelectorAll('#category-filters button');
+            filterBtns.forEach(btn => {
+                btn.classList.remove('bg-ana-primary', 'text-white', 'border-ana-primary');
+                btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+            });
+
+            // 激活选中的按钮
+            const activeBtn = Array.from(filterBtns).find(btn => btn.getAttribute('onclick').includes(`'${category}'`));
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+                activeBtn.classList.add('bg-ana-primary', 'text-white', 'border-ana-primary');
+            }
+
+            applyFiltersAndSearch();
+        }
+
+        // 检索输入监听
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFiltersAndSearch);
+        }
+
+        function resetSearch() {
+            if (searchInput) {
+                searchInput.value = '';
+            }
+            filterCategory('all');
+        }
+
+        function applyFiltersAndSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.work-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                const keywords = card.getAttribute('data-keywords') ? card.getAttribute('data-keywords').toLowerCase() : '';
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const desc = card.querySelector('p').textContent.toLowerCase();
+
+                // 类别比对
+                const categoryMatches = (currentFilter === 'all' || cardCat === currentFilter);
+                // 搜索文本比对
+                const textMatches = (!query || title.includes(query) || desc.includes(query) || keywords.includes(query));
+
+                if (categoryMatches && textMatches) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // 如果无检索结果，展示占位组件
+            const placeholder = document.getElementById('no-results-placeholder');
+            if (visibleCount === 0) {
+                placeholder.classList.remove('hidden');
+            } else {
+                placeholder.classList.add('hidden');
+            }
+        }
+
+        // ---------------- 页面初始化 ----------------
+        window.onload = function() {
+            // 启动时钟循环
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+
+            // 欢迎提示
+            setTimeout(() => {
+                showToast("您已安全登录全日空航司运行网。祝执飞平安！", "success");
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
